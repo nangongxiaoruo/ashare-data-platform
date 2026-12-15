@@ -1,0 +1,6 @@
+# 只用到这几个第三方库，其余全是 Python 标准库
+pandas>=2.0
+numpy>=1.26
+cryptography>=41
+Pillow>=10
+python-docx>=1.1   # 仅生成报告时需要

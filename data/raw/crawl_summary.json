@@ -1,0 +1,21 @@
+{
+  "targets": 40,
+  "ok": 40,
+  "skipped": 0,
+  "failed": 0,
+  "fallback_used": 19,
+  "cancelled": false,
+  "universe_source": "eastmoney",
+  "elapsed_s": 118.6,
+  "rows_total": 47692,
+  "fetcher": {
+    "ok": 78,
+    "bytes": 4652201,
+    "ms": 65207,
+    "net_error": 20
+  },
+  "range": [
+    "20211117",
+    "20261117"
+  ]
+}

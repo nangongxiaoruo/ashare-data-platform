@@ -1,0 +1,33 @@
+{
+  "rows": 364509,
+  "stocks": 301,
+  "dates": 1231,
+  "features": [
+    "mom5",
+    "mom20",
+    "reversal1",
+    "vol20",
+    "volratio",
+    "rsi14",
+    "macd_hist",
+    "boll_width",
+    "atr_pct",
+    "beta60"
+  ],
+  "range": [
+    "2021-11-17",
+    "2026-12-14"
+  ],
+  "nan_ratio": {
+    "mom5": 0.0041,
+    "mom20": 0.0165,
+    "reversal1": 0.0008,
+    "vol20": 0.0165,
+    "volratio": 0.0157,
+    "rsi14": 0.0116,
+    "macd_hist": 0.0,
+    "boll_width": 0.0157,
+    "atr_pct": 0.0107,
+    "beta60": 0.033
+  }
+}

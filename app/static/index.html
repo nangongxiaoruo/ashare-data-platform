@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沪深300 · 收益、风险与安全 | 大数据分析及安全期末项目</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="login-wrap" id="loginWrap">
+  <div class="login-intro"><span class="eyebrow">CSI 300 · MARKET INTELLIGENCE</span><h2>看见数据背后的<br><em>市场脉动。</em></h2><p>从行情采集到风险洞察，让每一次分析都有据可循。</p><div class="intro-tags"><span>行情洞察</span><span>量化分析</span><span>安全发布</span></div><div class="intro-line" aria-hidden="true"></div></div>
+  <div class="login-card">
+    <h1>沪深300 数据分析平台</h1>
+    <p>HTTPS 加密传输 · RBAC 最小权限 · 字段级加密存储</p>
+    <div class="field">
+      <label for="username">用户名</label>
+      <input id="username" type="text" autocomplete="username" placeholder="admin / analyst / viewer">
+    </div>
+    <div class="field">
+      <label for="password">口令</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="演示口令见 README">
+    </div>
+    <button class="btn primary" id="loginBtn">登录</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="quick">
+      <button data-fill="viewer">viewer / Viewer@2026</button>
+      <button data-fill="analyst">analyst / Analyst@2026</button>
+      <button data-fill="admin">admin / Admin@2026</button>
+    </div>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <strong>沪深300 · 收益、风险与安全</strong>
+    <span>数据区间 <span id="rangeText">—</span> · 全量真实行情</span>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-view="overview" class="active">市场概览</button>
+    <button data-view="live">数据更新与采集</button>
+    <button data-view="stock">个股行情</button>
+    <button data-view="structure">结构与相关性</button>
+    <button data-view="model">因子与模型</button>
+    <button data-view="security">数据安全</button>
+    <button data-view="quality">数据治理</button>
+  </nav>
+  <div class="userbox">
+    <span class="badge" id="roleBadge">未登录</span>
+    <span id="userName">—</span>
+    <button class="btn ghost" id="logoutBtn">退出</button>
+  </div>
+</header>
+
+<main>
+  <div class="dashboard-hero">
+    <div><span class="eyebrow">CSI 300 / ANALYTICS TERMINAL</span><h1>洞察市场，<span>读懂风险。</span></h1><p>汇聚行情、因子与安全治理，探索数据背后的投资逻辑。</p></div>
+    <div class="hero-mark" aria-hidden="true"><span>沪深</span><strong>300</strong><small>DATA · RISK · SECURITY</small></div>
+  </div>
+  <!-- 概览 -->
+  <section class="view active" id="view-overview">
+    <h2 class="section-title">市场概览</h2>
+    <p class="section-sub">沪深300 成分股 5 年日线；收益口径为前复权收盘价，等权组合与指数基准并列展示。</p>
+    <div class="kpis" id="overviewKpis"></div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>沪深300 最新日线</h3>
+      <p class="sub">东方财富日 K，失败时切换腾讯财经；每 60 秒自动检查。盘中数据可能变动，历史分析仍以页面顶部的数据区间为准。</p>
+      <div id="marketLive">正在获取最新行情…</div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>累计收益：等权组合 vs 沪深300</h3>
+        <p class="sub">起点归一为 0，纵轴为累计收益率</p>
+        <div class="chart" id="marketChart"></div>
+      </div>
+      <div class="card">
+        <h3>年度收益</h3>
+        <p class="sub">按自然年复利累计</p>
+        <div class="chart" id="yearChart"></div>
+      </div>
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card">
+        <h3>日收益分布</h3>
+        <p class="sub">等权组合日收益，60 个分箱，红点为 ±1.96σ</p>
+        <div class="chart" id="distChart"></div>
+        <div class="caption" id="distCaption"></div>
+      </div>
+      <div class="card">
+        <h3>一眼看懂</h3>
+        <p class="sub">自动从数据里算出来的结论</p>
+        <div id="insightList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 实时采集 -->
+  <section class="view" id="view-live">
+    <h2 class="section-title">数据更新与采集</h2>
+    <div class="card" style="margin-bottom:18px">
+      <h3>一键更新分析数据</h3>
+      <p class="sub">增量抓取已收盘日线，按代码和日期去重，再运行质量校验、特征工程、分析与建模。完成后当前看板自动读取新结果；仅 admin 可启动。</p>
+      <div class="controls"><button class="btn primary" id="updateStart">更新分析数据</button><span id="updateState">尚未运行</span></div>
+      <div class="progress"><div class="progress-bar" id="updateBar"></div></div>
+      <p class="caption" id="updateDetail">—</p>
+    </div>
+    <p class="section-sub">点「开始采集」后，服务端起一个后台线程，按 4 QPS 令牌桶真实请求东方财富行情接口；页面每 1.2 秒轮询一次进度。演示数据写入 data/raw/live/，不覆盖正式原始层。</p>
+    <div class="controls">
+      <label>抓取只数
+        <select id="crawlLimit">
+          <option value="10">10 只</option>
+          <option value="20" selected>20 只</option>
+          <option value="40">40 只</option>
+          <option value="60">60 只</option>
+        </select>
+      </label>
+      <button class="btn primary" id="crawlStart">开始采集</button>
+      <button class="btn ghost" id="crawlStop">停止采集</button>
+      <span class="live-dot" id="liveDot"></span><span id="liveState">未开始</span>
+    </div>
+    <p class="caption" id="crawlRoleNote" hidden></p>
+    <div class="kpis" id="crawlKpis"></div>
+    <div class="card">
+      <h3>采集进度</h3>
+      <p class="sub">进度条按「已处理 / 目标只数」推进，右侧显示预计剩余时间</p>
+      <div class="progress"><div class="progress-bar" id="crawlBar"></div></div>
+      <div class="caption" id="crawlCaption">—</div>
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card">
+        <h3>累计落库行数</h3>
+        <p class="sub">每成功抓取一只累加，横轴为已运行秒数</p>
+        <div class="chart" id="crawlChart"></div>
+      </div>
+      <div class="card">
+        <h3>采集日志</h3>
+        <p class="sub">最近 40 条，最新在上；失败条目标红</p>
+        <div class="logbox" id="crawlLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 个股 -->
+  <section class="view" id="view-stock">
+    <h2 class="section-title">个股行情</h2>
+    <p class="section-sub">选择标的与区间，叠加均线；悬停查看逐日收盘、涨跌幅与成交量。KPI 与下方明细表同时给出成交额（元）与振幅（%）。</p>
+    <div class="controls">
+      <label>标的
+        <select id="stockSelect"></select>
+      </label>
+      <label>区间
+        <select id="rangeSelect">
+          <option value="0">全部</option>
+          <option value="1">近 1 年</option>
+          <option value="3">近 3 年</option>
+          <option value="5">近 5 年</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="ma5" checked> MA5</label>
+      <label><input type="checkbox" id="ma20" checked> MA20</label>
+      <label><input type="checkbox" id="ma60"> MA60</label>
+      <button class="btn" id="exportBtn">导出 CSV</button>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>当前标的最新日线</h3>
+      <p class="sub">每 60 秒自动检查，显示行情日期、来源和抓取时间；下方历史图表仍使用已重建的数据。</p>
+      <div id="stockLive">正在获取最新行情…</div>
+    </div>
+    <div class="kpis" id="stockKpis"></div>
+    <div class="card">
+      <h3 id="stockTitle">收盘价与均线</h3>
+      <p class="sub" id="stockSub">—</p>
+      <div class="chart" id="priceChart"></div>
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card">
+        <h3>成交量</h3>
+        <p class="sub">单位：手</p>
+        <div class="chart" id="volumeChart"></div>
+      </div>
+      <div class="card">
+        <h3>最近 12 个交易日</h3>
+        <div class="scrolly"><table class="data" id="recentTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 结构 -->
+  <section class="view" id="view-structure">
+    <h2 class="section-title">结构与相关性</h2>
+    <p class="section-sub">成交额前 40 只的日收益相关矩阵、风险收益分布与聚类结果。</p>
+    <div class="grid two">
+      <div class="card">
+        <h3>相关矩阵（40 × 40）</h3>
+        <p class="sub">红=正相关，蓝=负相关；悬停查看具体数值</p>
+        <div class="chart" id="heatmap"></div>
+      </div>
+      <div class="card">
+        <h3>风险—收益散点</h3>
+        <p class="sub">横轴年化波动，纵轴年化收益，颜色为聚类</p>
+        <div class="chart" id="scatterChart"></div>
+      </div>
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card">
+        <h3>聚类画像</h3>
+        <p class="sub">按年化收益、波动、夏普、最大回撤、Beta 做 k-means（k=6）</p>
+        <div class="tiles" id="clusterTiles"></div>
+      </div>
+      <div class="card">
+        <h3>相关性最高的股票对</h3>
+        <p class="sub">同行业/同风格往往高度同步，是分散化时要避开的组合</p>
+        <table class="data" id="pairTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模型 -->
+  <section class="view" id="view-model">
+    <h2 class="section-title">因子与模型</h2>
+    <p class="section-sub">10 个横截面因子 → 逻辑回归 → 滚动 walk-forward 验证 → 含成本回测。训练集永远早于测试集。</p>
+    <div class="kpis" id="modelKpis"></div>
+    <div class="card" style="margin-bottom:18px">
+      <h3>最新交易日风险预警</h3>
+      <p class="sub" id="riskSub">按现有逻辑回归模型预测未来 5 日高波动概率；只使用已知结果的历史日期训练，显示影响评分的主要因子。</p>
+      <div class="scrolly"><table class="data" id="riskTable"><tbody><tr><td>正在加载预警…</td></tr></tbody></table></div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <h3>ROC 曲线</h3>
+        <p class="sub" id="rocSub">—</p>
+        <div class="chart" id="rocChart"></div>
+      </div>
+      <div class="card">
+        <h3>因子重要性</h3>
+        <p class="sub">各折 |系数| 归一化后的平均值</p>
+        <div class="chart" id="impChart"></div>
+      </div>
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card">
+        <h3>样本外净值（含 0.1% 单边成本）</h3>
+        <p class="sub">每日买入预测概率前 10%，次日卖出；虚线为等权基准</p>
+        <div class="chart" id="equityChart"></div>
+        <div class="caption" id="equityCaption"></div>
+      </div>
+      <div class="card">
+        <h3>混淆矩阵与分折表现</h3>
+        <div id="confusionBox"></div>
+        <div class="scrolly" style="margin-top:10px"><table class="data" id="foldTable"></table></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>因子 Rank IC</h3>
+      <p class="sub">每个交易日横截面上因子与未来 5 日收益的 Spearman 相关；ICIR = 均值 / 标准差</p>
+      <table class="data" id="icTable"></table>
+    </div>
+  </section>
+
+  <!-- 安全 -->
+  <section class="view" id="view-security">
+    <h2 class="section-title">数据安全</h2>
+    <p class="section-sub">传输、存储、访问控制三条线都能当场点给你看；每次操作写入哈希链审计日志。</p>
+    <div class="tiles">
+      <div class="tile"><h4>传输加密</h4><p>HTTPS（TLS 1.2+，自签证书）+ 演示用 RSA-2048-OAEP 包裹 AES-256-GCM 会话密钥。</p></div>
+      <div class="tile"><h4>存储加密</h4><p>敏感字段逐字段 AES-256-GCM，AAD 绑定 表/行/字段，密文搬家即解密失败。</p></div>
+      <div class="tile"><h4>密钥分层</h4><p>MK → HKDF → KEK → 包裹 DEK；DEK 不落明文，主密钥可用环境变量注入。</p></div>
+      <div class="tile"><h4>访问控制</h4><p>JWT 鉴权 + viewer/analyst/admin 三级 RBAC，越权请求直接 403 并留痕。</p></div>
+      <div class="tile"><h4>最小化展示</h4><p>手机号/身份证/邮箱只返回掩码；假名化用 HMAC-SHA256，不可逆。</p></div>
+      <div class="tile"><h4>审计与限流</h4><p>审计日志哈希链可验篡改；IP 滑动窗口限流 + 登录失败锁定。</p></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3>现场演示</h3>
+      <p class="sub">点击按钮调用后端接口，右侧输出真实返回</p>
+      <div class="controls">
+        <button class="btn primary" data-demo="encrypt">字段级加密</button>
+        <button class="btn" data-demo="tamper">篡改一个字节</button>
+        <button class="btn" data-demo="transport">传输加密</button>
+        <button class="btn" data-demo="pseudonym">假名化</button>
+        <button class="btn" id="clientsBtn">读取客户（掩码）</button>
+        <button class="btn" id="forbiddenBtn">越权读取明文</button>
+        <button class="btn" id="auditBtn">验证审计链</button>
+      </div>
+      <pre class="out" id="demoOut">等待操作…</pre>
+    </div>
+
+    <div class="grid two" style="margin-top:14px">
+      <div class="card">
+        <h3>客户敏感信息（按角色裁剪）</h3>
+        <p class="sub" id="clientsSub">analyst 及以上可读掩码；admin 才可解密单条明文</p>
+        <div class="scrolly"><table class="data" id="clientsTable"></table></div>
+      </div>
+      <div class="card">
+        <h3>审计日志（哈希链）</h3>
+        <p class="sub" id="auditSub">仅 admin 可读；每条 hash = SHA256(prev_hash + 事件)</p>
+        <div class="scrolly"><table class="data" id="auditTable"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 质量 -->
+  <section class="view" id="view-quality">
+    <h2 class="section-title">数据治理</h2>
+    <p class="section-sub">爬虫落地的原始层先过质量闸门，再进入特征工程；每个数字都可在 quality_report.json 复核。</p>
+    <div class="kpis" id="qualityKpis"></div>
+    <div class="grid two">
+      <div class="card">
+        <h3>质量检查项</h3>
+        <table class="data" id="qualityTable"></table>
+        <div class="note" id="qualityNote"></div>
+      </div>
+      <div class="card">
+        <h3>因子 Rank IC 明细</h3>
+        <table class="data" id="icTable2"></table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>字段与缺失率</h3>
+      <div class="tiles" id="featureTiles"></div>
+    </div>
+  </section>
+</main>
+
+<footer>云南大学 软件学院 · 网络空间安全 · 2024 级 · 课程期末项目 · 数据来源：东方财富公开行情接口</footer>
+
+<div class="tooltip" id="tooltip"></div>
+<script src="/app.js"></script>
+</body>
+</html>

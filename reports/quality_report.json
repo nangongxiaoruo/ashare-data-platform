@@ -1,0 +1,94 @@
+{
+  "raw_rows": 364509,
+  "stocks": 301,
+  "missing_columns": [],
+  "unparsed_dates": 0,
+  "nan_values": {
+    "code": 0,
+    "date": 0,
+    "open": 0,
+    "close": 0,
+    "high": 0,
+    "low": 0,
+    "volume": 0,
+    "amount": 0
+  },
+  "duplicates": 0,
+  "ohlc_violations": {
+    "high_lt_open_or_close": 0,
+    "low_gt_open_or_close": 0,
+    "high_lt_low": 0,
+    "rows": 0,
+    "ratio": 0.0,
+    "examples": []
+  },
+  "nonpositive_rows": 1,
+  "amount_price_mismatch": {
+    "rows": 56003,
+    "ratio_median": 1.0483,
+    "ratio_p01": 0.9926,
+    "ratio_p99": 2.548
+  },
+  "return_outliers": {
+    "rows": 72,
+    "max_abs": 1.4167,
+    "examples": [
+      {
+        "code": "300033",
+        "date": "2024-09-27",
+        "close": 109.01,
+        "ret": 0.2135
+      },
+      {
+        "code": "300033",
+        "date": "2024-09-30",
+        "close": 132.02,
+        "ret": 0.2111
+      },
+      {
+        "code": "300251",
+        "date": "2023-04-12",
+        "close": 11.29,
+        "ret": 0.2101
+      },
+      {
+        "code": "300274",
+        "date": "2022-04-20",
+        "close": 47.38,
+        "ret": -0.2141
+      },
+      {
+        "code": "300274",
+        "date": "2022-07-07",
+        "close": 75.3,
+        "ret": 0.2135
+      }
+    ]
+  },
+  "calendar": {
+    "unique_dates": 1231,
+    "valid_trading_days": 1231,
+    "suspicious_dates": [],
+    "suspicious_count": 0
+  },
+  "coverage": {
+    "median": 1.0,
+    "min": 0.2031,
+    "below_85pct": 10,
+    "examples": {
+      "001280": 0.2031,
+      "001391": 0.3794,
+      "301165": 0.801,
+      "600930": 0.2794,
+      "601136": 0.7766
+    }
+  },
+  "clean_rows": 364509,
+  "dropped_rows": 0,
+  "clean_stocks": 301,
+  "date_range": [
+    "2021-11-17",
+    "2026-12-14"
+  ],
+  "hard_invariants_ok": false
+}

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+data/processed/panel.pkl
+data/processed/panel.csv.gz
+data/processed/panel_clean.pkl
+data/raw/live/
+data/secure/*.db
+keys/
+logs/*
+!logs/.gitkeep
+reports/preview/
+app/certs/
